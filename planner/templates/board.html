@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+<div><small>PERSONAL PLANNER</small><h1>My tasks</h1>
+{{ finished }} of {{ total }} completed &nbsp; · &nbsp; {{ remaining }} open</div>
+<b style="--progress:{{ percent }}%"><span>{{ percent }}%</span></b>
+</section>
+<div class="tools"><form><input type="hidden" name="view" value="{{ active }}"><input type="search" name="q" aria-label="Search tasks" placeholder="Search tasks, notes or category" value="{{ q }}"></form>
+<a class="btn" href="/new/">＋ New task</a></div>
+<nav>{% for f in filters %}<a class="{% if f == active %}active{% endif %}" href="?view={{ f }}&amp;q={{ q|urlencode }}">{{ f }}</a>{% endfor %}</nav>
+{% for t in tasks %}
+<article class="{% if t.done %}done{% endif %}">
+<form method="post" action="{% url 'toggle' t.pk %}?view={{ active|urlencode }}&amp;q={{ q|urlencode }}">{% csrf_token %}
+<button class="check" aria-label="{% if t.done %}Reopen{% else %}Complete{% endif %} {{ t.title }}">{% if t.done %}✓{% endif %}</button></form>
+<a class="title" href="{% url 'edit' t.pk %}"><strong>{{ t.title }}</strong>
+<div>{{ t.category }} &nbsp; · &nbsp; <span class="{% if t.due and t.due < today and not t.done %}late{% endif %}">{% if t.due == today %}Today{% else %}{{ t.due|date:"j M Y"|default:"No deadline" }}{% endif %}</span></div></a>
+<em class="{{ t.priority }}">{{ t.priority }}</em><a href="{% url 'edit' t.pk %}" aria-label="Edit {{ t.title }}">Edit</a>
+</article>
+{% empty %}
+<aside>{% if total %}<h2>No matching tasks</h2><a href="/">Clear filters and search</a>
+{% else %}<h2>What’s on your list?</h2><p>Add your first task or try five examples.</p>
+<form method="post" action="/examples/">{% csrf_token %}<button class="btn">Load example tasks</button></form>{% endif %}</aside>
+{% endfor %}
+{% endblock %}

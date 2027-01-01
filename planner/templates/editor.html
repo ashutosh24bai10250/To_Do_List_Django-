@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<aside class="editor"><a href="/">← My tasks</a>
+<h1>{% if task %}Edit{% else %}New{% endif %} task</h1>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn">Save task</button></form>
+{% if task %}<form method="post" action="{% url 'delete' task.pk %}" onsubmit="return confirm('Permanently delete this task?')">{% csrf_token %}<button class="late">Delete task</button></form>{% endif %}
+</aside>{% endblock %}
